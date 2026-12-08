@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aquisis – Gestão de compras públicas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f5f6f3;--panel:#fff;--panel-soft:#f0f2ee;--ink:#202b2a;--mute:#737d78;
+  --line:#e2e6e1;--pri:#176b63;--pri-ink:#fff;--side:#172f2d;--side-ink:#dce7e2;
+  --ok:#26734d;--warn:#986a16;--bad:#ad493d;--okb:#e7f2eb;--warnb:#f7f0df;--badb:#f8e9e6;
+  --shadow:0 8px 24px rgba(28,43,38,.045);--radius:12px;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;--bg:#111a19;--panel:#192523;--panel-soft:#202e2b;--ink:#e8efeb;--mute:#9aa9a2;
+  --line:#2b3b36;--pri:#72b8a8;--pri-ink:#10221e;--side:#0d1716;--side-ink:#dce7e2;
+  --ok:#78c69b;--warn:#e4bb69;--bad:#ed9184;--okb:#20382d;--warnb:#3a321f;--badb:#402724;
+  --shadow:0 8px 24px rgba(0,0,0,.14)
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,"Segoe UI",system-ui,-apple-system,sans-serif;display:flex;min-height:100vh;transition:background .2s,color .2s}
+button,input,select{font:inherit}
+nav{width:252px;background:var(--side);color:#fff;padding:22px 14px 16px;flex-shrink:0;position:sticky;top:0;height:100vh;align-self:flex-start;display:flex;flex-direction:column;overflow-y:auto}
+nav .lg{padding:0 10px 28px;display:flex;gap:11px;align-items:center}
+nav .lg b{font-size:19px;letter-spacing:.12em;display:block;line-height:1.1;font-weight:700}
+nav .lg small{font-size:11px;color:#a9beb6;letter-spacing:.015em}
+nav .lg i{width:38px;height:38px;border-radius:11px;background:#287c70;display:grid;place-items:center;font-style:normal;font-weight:700;flex-shrink:0}
+nav button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;color:#b9cbc4;font:inherit;padding:10px 12px;cursor:pointer;margin:2px 0;transition:background .18s,color .18s}
+nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+nav button.on{background:#244b44;color:#fff;font-weight:600;box-shadow:inset 3px 0 #80b9a9}
+nav hr{border:0;border-top:1px solid rgba(255,255,255,.13);margin:12px 8px;width:calc(100% - 16px)}
+nav .us{margin-top:auto;padding:16px 8px 0;display:flex;gap:10px;align-items:center;border-top:1px solid rgba(255,255,255,.13);font-size:13px;color:#eef4f0}
+.av{width:35px;height:35px;border-radius:50%;background:#377e72;display:grid;place-items:center;font-weight:650;font-size:12px;color:#fff;flex-shrink:0}
+main{flex:1;min-width:0;padding:25px clamp(20px,3vw,44px);max-width:1600px;margin:0 auto}
+h2{margin:0 0 5px;font-size:24px;font-weight:650;letter-spacing:-.035em}
+.sub{color:var(--mute);margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:19px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 13px;font-size:14px;font-weight:650;letter-spacing:-.01em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.kpi b{display:block;font-size:24px;font-weight:650;letter-spacing:-.04em}.kpi span{color:var(--mute);font-size:12px}
+.kpi.w{border-left:3px solid var(--warn)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:12px 11px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:11px;letter-spacing:.055em;text-transform:uppercase;white-space:nowrap}
+tbody tr:hover,table tr:not(:first-child):hover{background:var(--panel-soft)}
+.tag{display:inline-block;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:600;background:var(--okb);color:var(--ok);white-space:nowrap}
+.tag.w{background:var(--warnb);color:var(--warn)}.tag.b{background:var(--badb);color:var(--bad)}.tag.n{background:var(--panel-soft);color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:13px}
+label{display:flex;flex-direction:column;font-size:11px;color:var(--mute);font-weight:600;gap:5px;letter-spacing:.015em}
+input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:9px 11px;min-width:150px}
+input::placeholder{color:var(--mute);opacity:.75}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.btn{font:inherit;background:var(--pri);color:var(--pri-ink);border:1px solid var(--pri);border-radius:7px;padding:9px 14px;cursor:pointer;font-weight:600;font-size:13px;transition:filter .15s,transform .15s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.s{padding:6px 10px;font-size:12px;background:transparent;color:var(--pri);border:1px solid var(--line)}
+.bar{display:grid;grid-template-columns:140px 1fr 110px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.bar i{display:block;height:10px;background:var(--pri);border-radius:3px}
+.steps{display:flex;gap:3px;min-width:160px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}.steps i.d{background:var(--pri)}
+.al{padding:10px 12px;border-radius:7px;margin-bottom:7px;font-size:13px;background:var(--warnb);color:var(--warn)}.al.b{background:var(--badb);color:var(--bad)}
+.em{color:var(--mute);padding:14px 0}
+.tb{display:flex;gap:12px;align-items:center;margin-bottom:22px}
+.sr{flex:1;max-width:720px;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 13px}
+.sr input{border:0;border-radius:0;flex:1;min-width:0;padding:11px 0;background:none}.sr input:focus-visible{outline:none}.sr:focus-within{outline:2px solid var(--pri);outline-offset:1px}
+.sr kbd{font:11px inherit;background:var(--panel-soft);border-radius:4px;padding:3px 7px;color:var(--mute)}
+.bell{margin-left:auto;position:relative;background:transparent;border:1px solid var(--line);border-radius:9px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer;color:var(--ink);transition:border-color .15s,background .15s}.bell:hover{border-color:var(--pri);background:var(--panel-soft)}.bell svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.bell b{position:absolute;top:-5px;right:-5px;background:#bd5147;color:#fff;font-size:9px;line-height:15px;min-width:15px;text-align:center;border:2px solid var(--bg);border-radius:20px;padding:0 3px}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);cursor:pointer;font-size:17px;transition:border-color .15s,background .15s}.theme-toggle:hover{border-color:var(--pri);background:var(--panel-soft)}
+.hero{display:flex;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);margin-bottom:16px;box-shadow:var(--shadow)}
+.hero>div{padding:clamp(25px,4vw,42px);flex:1;width:100%;background:linear-gradient(110deg,var(--panel) 0%,var(--panel) 72%,var(--panel-soft) 100%)}
+.hero h2{font-size:clamp(28px,3vw,39px);line-height:1.12;margin:9px 0 13px;max-width:790px;letter-spacing:-.045em}
+.hero h2 em{font-style:normal;color:var(--pri)}
+.hero small{color:var(--pri);font-size:10px;font-weight:700;letter-spacing:.13em}
+.hero .sub{max-width:650px;margin-bottom:20px;font-size:14px}
+.k5{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:11px;margin-bottom:18px}
+.k5>div{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow)}
+.ic{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:17px;flex-shrink:0;background:var(--panel-soft)!important}
+.k5 b{font-size:23px;line-height:1.1;display:block;letter-spacing:-.04em}.k5 span{font-size:11px;color:var(--mute)}
+.g2{display:grid;grid-template-columns:1.1fr 1fr;gap:15px;margin-bottom:18px}.g2 .card{margin:0}
+.pz{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.pz:last-child{border-bottom:0}.pz>div:nth-child(2){flex:1;min-width:0}.pz b{font-size:12px}.pz small{color:var(--mute);font-size:11px}
+.dt{width:43px;text-align:center;border-radius:7px;padding:5px 0;background:var(--panel-soft);font-weight:650;line-height:1.15;flex-shrink:0;font-size:13px}.dt.r{background:var(--badb);color:var(--bad)}.dt small{display:block;font-weight:600;font-size:10px}
+.at{display:flex;gap:12px;padding:9px 0;font-size:12px;border-bottom:1px solid var(--line)}.at:last-child{border-bottom:0}.at span{width:54px;color:var(--mute);flex-shrink:0}
+.qk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+.qk button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px;display:flex;gap:10px;align-items:center;cursor:pointer;text-align:left;font-size:12px;font-weight:600;transition:border-color .15s,transform .15s}.qk button:hover{border-color:var(--pri);transform:translateY(-2px)}
+footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:11px;border-top:1px solid var(--line);padding-top:14px;margin-top:25px}
+@media (max-width:900px){nav{width:220px}main{padding:20px}.g2{grid-template-columns:1fr}}
+@media (max-width:680px){body{flex-direction:column}nav{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;padding:10px}nav .lg{width:100%;padding:0 8px 8px}nav button{width:auto;padding:7px 9px;font-size:12px}nav hr,nav .us{display:none}.g2{grid-template-columns:1fr}.hero h2{font-size:27px}main{padding:16px 13px}.bar{grid-template-columns:90px 1fr 80px}.tb{gap:7px}.sr kbd{display:none}.theme-toggle{width:38px;justify-content:center;padding:0}.k5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:390px){.k5{grid-template-columns:1fr}.hero>div{padding:23px}}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s);
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const D=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const fd=s=>s.split('-').reverse().join('/');
+const dias=s=>Math.round((new Date(s+'T12:00:00')-new Date())/864e5);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SEC=['Saúde','Educação','Obras','Administração','Assistência Social'];
+const MOD=['Pregão eletrônico','Dispensa','Concorrência','Inexigibilidade'];
+const ETA=['Planejamento','Edital publicado','Julgamento','Homologação','Contrato'];
+let reqs=[
+{id:1,sec:'Saúde',obj:'Medicamentos da atenção básica',val:182000,st:'Pendente'},
+{id:2,sec:'Educação',obj:'Material escolar 2027',val:96500,st:'Aprovada'},
+{id:3,sec:'Obras',obj:'Asfalto CBUQ para recapeamento',val:410000,st:'Pendente'}];
+let procs=[
+{n:'PE 014/2026',obj:'Merenda escolar – hortifrúti',sec:'Educação',mod:MOD[0],val:228000,et:2},
+{n:'DL 031/2026',obj:'Manutenção de ar-condicionado',sec:'Administração',mod:MOD[1],val:38000,et:3},
+{n:'CC 003/2026',obj:'Reforma da UBS Central',sec:'Obras',mod:MOD[2],val:870000,et:1},
+{n:'PE 019/2026',obj:'Insumos laboratoriais',sec:'Saúde',mod:MOD[0],val:154000,et:0}];
+let forn=[
+{nome:'Papelaria Horizonte Ltda',cnpj:'11.222.333/0001-81',cert:D(210)},
+{nome:'Medfar Distribuidora S.A.',cnpj:'44.555.666/0001-92',cert:D(18)},
+{nome:'Construtora Vale Verde',cnpj:'77.888.999/0001-03',cert:D(-12)}];
+let cont=[
+{n:'CT 058/2025',f:'Medfar Distribuidora S.A.',obj:'Fornecimento de medicamentos',fim:D(41),val:320000,saldo:48000},
+{n:'CT 071/2025',f:'Papelaria Horizonte Ltda',obj:'Material de expediente',fim:D(260),val:60000,saldo:41500},
+{n:'CT 012/2026',f:'Construtora Vale Verde',obj:'Reforma da creche municipal',fim:D(75),val:540000,saldo:212000}];
+let cot={'Papel A4 (resma 500 fls)':[{f:'Papelaria Horizonte Ltda',v:24.9},{f:'Mega Office',v:27.5},{f:'Casa do Papel',v:23.8}],
+'Luvas descartáveis (cx 100)':[{f:'Medfar Distribuidora S.A.',v:31.9},{f:'Hospitalar Sul',v:35.4}]};
+let view='painel',item='Papel A4 (resma 500 fls)',fs='Todas',fm='Todas';
+const V=[['painel','Início','🏠'],['req','Requisições','📄'],['proc','Processos de Compra','🛒'],['pre','Pesquisa de Preços','🔍'],['cont','Atas e Contratos','🤝'],['forn','Fornecedores','🏢'],['doc','Documentos','📁'],['rel','Relatórios','📊'],['adm','Administração','⚙️']];
+const opt=(a,s)=>a.map(x=>`<option${x===s?' selected':''}>${x}</option>`).join('');
+const tbl=(h,rows,em)=>rows.length?`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`:`<p class="em">${em}</p>`;
+const tag=(t,c='')=>`<span class="tag ${c}">${t}</span>`;
+const g=id=>document.getElementById(id).value;
+function go(v){view=v;draw()}
+function certSt(c){const d=dias(c);return d<0?tag('Vencida','b'):d<=30?tag('Vence em '+d+' dias','w'):tag('Regular')}
+function addReq(){const o=g('o').trim(),v=parseFloat(g('v'));if(!o||!(v>0))return alert('Informe o objeto e um valor estimado maior que zero.');reqs.push({id:Date.now(),sec:g('s'),obj:o,val:v,st:'Pendente'});draw()}
+function setReq(id,st){reqs.find(r=>r.id===id).st=st;draw()}
+function openProc(id){const r=reqs.find(x=>x.id===id);r.st='Em processo';const m=r.val<=50000?MOD[1]:r.val>=500000?MOD[2]:MOD[0];const p={PE:'PE',DL:'DL',CC:'CC'}[m==MOD[0]?'PE':m==MOD[1]?'DL':'CC'];procs.push({n:p+' '+String(procs.length+20).padStart(3,'0')+'/2026',obj:r.obj,sec:r.sec,mod:m,val:r.val,et:0});view='proc';draw()}
+function adv(i){if(procs[i].et<4)procs[i].et++;draw()}
+function addCot(){const f=g('cf').trim(),v=parseFloat(g('cv'));if(!f||!(v>0))return alert('Informe o fornecedor e o valor unitário.');cot[item].push({f,v});draw()}
+function addItem(){const n=g('ni').trim();if(!n)return;if(!cot[n])cot[n]=[];item=n;draw()}
+function addForn(){const n=g('fn').trim(),c=g('fc').trim(),d=g('fv');if(!n||!c||!d)return alert('Preencha nome, CNPJ e validade da certidão.');forn.push({nome:n,cnpj:c,cert:d});draw()}
+function renCert(i){forn[i].cert=D(180);draw()}
+function aditivo(i){const d=new Date(cont[i].fim+'T12:00:00');d.setMonth(d.getMonth()+12);cont[i].fim=d.toISOString().slice(0,10);draw()}
+let q='';
+let log=[['Há 2h','Processo PE 014/2026 avançou para Julgamento'],['Há 3h','Pesquisa de preços atualizada'],['Há 1 dia','Contrato CT 071/2025 conferido']];
+const L=t=>{log=[['agora',t],...log].slice(0,5)};
+const MS=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const FT='<footer><span>AQUISIS © 2026. Todos os direitos reservados.</span><span>Termos de Uso · Política de Privacidade · v1.0.0</span></footer>';
+function tb(){const n=reqs.filter(r=>r.st=='Pendente').length+cont.filter(c=>dias(c.fim)<=90).length+forn.filter(f=>dias(f.cert)<=30).length;return `<div class="tb"><div class="sr"><span>🔍</span><input id="q" value="${esc(q)}" placeholder="Buscar processos, contratos ou fornecedores…" onkeydown="if(event.key=='Enter'){q=this.value;go('busca')}"><kbd>Ctrl + K</kbd></div><button class="bell" aria-label="${n} notificações" title="${n} notificações" onclick="go('painel')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>${n?'<b>'+n+'</b>':''}</button><button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Alternar tema" title="${document.documentElement.dataset.theme==='dark'?'Ativar modo claro':'Ativar modo escuro'}"><b aria-hidden="true">${document.documentElement.dataset.theme==='dark'?'☀':'☾'}</b></button><span class="av">JS</span></div>`}
+function home(){
+const at=procs.filter(p=>p.et<4).length,pend=reqs.filter(r=>r.st=='Pendente').length;
+const K=[['📋','Processos cadastrados',procs.length,'#13293d'],['⏱️','Em andamento',at,'#0b7a85'],['❗','Aguardando aprovação',pend,'#e59a14'],['🔍','Pesquisas de preços',Object.keys(cot).length,'#7b61c9'],['🤝','Atas e contratos ativos',cont.filter(c=>dias(c.fim)>=0).length,'#2e9e63']];
+const pz=[...cont.map(c=>({d:c.fim,t:'Contrato '+c.n,s:'Fornecedor: '+c.f})),...forn.map(f=>({d:f.cert,t:'Certidão de '+f.nome,s:'Regularidade fiscal'}))].sort((a,b)=>a.d<b.d?-1:1).slice(0,4);
+const Q=[['proc','📄','Novo processo de compra'],['req','🛒','Nova requisição'],['pre','🔍','Nova pesquisa de preços'],['doc','📁','Buscar documentos'],['cont','🤝','Consultar atas e contratos'],['rel','📊','Ver relatórios']];
+return `<div class="hero"><div><small>BEM-VINDA, JULIANA!</small><h2>Gestão pública mais organizada, transparente e <em>eficiente.</em></h2><p class="sub" style="max-width:680px">Centralize seus processos, acompanhe prazos e tenha todas as informações em um só lugar com o <b>AQUISIS</b>.</p><button class="btn" onclick="go('proc')">▶ Conheça a plataforma</button></div></div>
+<div class="k5">${K.map(k=>`<div><span class="ic" style="background:${k[3]}">${k[0]}</span><div><b>${k[2]}</b><span>${k[1]}</span></div></div>`).join('')}</div>
+<div class="g2"><div class="card"><h3>📅 Prazos próximos do vencimento</h3>${pz.map(p=>{const n=dias(p.d),t=n<0?['Vencido','b']:n<=30?['Vence em '+n+' dias',n<=7?'b':'w']:['Vence em '+n+' dias','n'];return `<div class="pz"><div class="dt ${n<=7?'r':''}">${p.d.slice(8)}<small>${MS[+p.d.slice(5,7)-1]}</small></div><div><b>${esc(p.t)}</b><br><small>${esc(p.s)}</small></div>${tag(t[0],t[1])}</div>`}).join('')}</div>
+<div class="card"><h3>⚡ Atividades recentes</h3>${log.map(a=>`<div class="at"><span>${a[0]}</span><b>${esc(a[1])}</b></div>`).join('')}</div></div>
+<h3 style="margin:0 0 10px;font-size:15px">Acesso rápido</h3><div class="qk">${Q.map(k=>`<button onclick="go('${k[0]}')"><span>${k[1]}</span>${k[2]}</button>`).join('')}</div>`}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key=='k'){e.preventDefault();const i=$('#q');i&&i.focus()}});
+const savedTheme=localStorage.getItem('aquisis-theme');
+document.documentElement.dataset.theme=savedTheme==='dark'?'dark':'light';
+function toggleTheme(){
+  const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=next;
+  localStorage.setItem('aquisis-theme',next);
+  draw();
+}
+function draw(){
+$('#nav').innerHTML='<div class="lg"><i>A</i><div><b>AQUISIS</b><small>Gestão Pública Inteligente</small></div></div>'+V.map((v,i)=>(i==9?'<hr>':'')+`<button class="${v[0]==view?'on':''}" onclick="go('${v[0]}')"><span>${v[2]}</span>${v[1]}</button>`).join('')+'<div class="us"><span class="av">JS</span><div>Juliana Silva<br><small style="opacity:.7">Compradora</small></div></div>';
+let h='';
+if(view=='painel')h=home();
+if(0){
+const at=procs.filter(p=>p.et<4),pend=reqs.filter(r=>r.st=='Pendente'),venc=cont.filter(c=>dias(c.fim)<=90),fv=forn.filter(f=>dias(f.cert)<=30);
+const by=SEC.map(s=>[s,procs.filter(p=>p.sec==s).reduce((a,p)=>a+p.val,0)]),mx=Math.max(...by.map(x=>x[1]),1);
+h=`<h2>Painel</h2><p class="sub">Visão geral das compras em andamento.</p>
+<div class="kpis"><div class="kpi"><b>${at.length}</b><span>Processos em andamento</span></div><div class="kpi"><b>${brl(at.reduce((a,p)=>a+p.val,0))}</b><span>Valor estimado em andamento</span></div><div class="kpi ${pend.length?'w':''}"><b>${pend.length}</b><span>Requisições aguardando análise</span></div><div class="kpi ${venc.length?'w':''}"><b>${venc.length}</b><span>Contratos vencendo em 90 dias</span></div></div>
+<div class="card"><h3>Alertas</h3>${[...venc.map(c=>`<div class="al">${c.n} (${esc(c.f)}) vence em ${dias(c.fim)} dias, em ${fd(c.fim)}.</div>`),...fv.map(f=>`<div class="al ${dias(f.cert)<0?'b':''}">${esc(f.nome)}: certidão ${dias(f.cert)<0?'vencida':'vence em '+dias(f.cert)+' dias'}.</div>`)].join('')||'<p class="em">Nenhum alerta no momento.</p>'}</div>
+<div class="card"><h3>Valor dos processos por secretaria</h3>${by.map(x=>`<div class="bar"><span>${x[0]}</span><i style="width:${x[1]/mx*100}%"></i><span>${brl(x[1])}</span></div>`).join('')}</div>`}
+if(view=='req'){
+h=`<h2>Requisições de compra</h2><p class="sub">Pedidos das secretarias. Aprove e abra o processo licitatório.</p>
+<div class="card"><h3>Nova requisição</h3><div class="row"><label>Secretaria<select id="s">${opt(SEC)}</select></label><label>Objeto<input id="o" placeholder="Ex.: Uniformes escolares"></label><label>Valor estimado (R$)<input id="v" type="number" min="0" step="0.01"></label><button class="btn" onclick="addReq()">Registrar requisição</button></div></div>
+<div class="card">${tbl(['Secretaria','Objeto','Valor estimado','Situação','Ação'],reqs.map(r=>[r.sec,esc(r.obj),brl(r.val),tag(r.st,r.st=='Pendente'?'w':r.st=='Aprovada'?'':'n'),r.st=='Pendente'?`<button class="btn s" onclick="setReq(${r.id},'Aprovada')">Aprovar</button> <button class="btn s" onclick="setReq(${r.id},'Recusada')">Recusar</button>`:r.st=='Aprovada'?`<button class="btn s" onclick="openProc(${r.id})">Abrir processo</button>`:'–']),'Nenhuma requisição registrada.')}</div>`}
+if(view=='proc'){
+h=`<h2>Processos de compra</h2><p class="sub">Acompanhe cada etapa, do planejamento ao contrato.</p><div class="card">${tbl(['Nº','Objeto','Modalidade','Valor','Etapa','Andamento',''],procs.map((p,i)=>[p.n,esc(p.obj),p.mod,brl(p.val),tag(ETA[p.et],p.et==4?'':'n'),`<div class="steps" title="${ETA[p.et]}">${ETA.map((e,k)=>`<i class="${k<=p.et?'d':''}"></i>`).join('')}</div>`,p.et<4?`<button class="btn s" onclick="adv(${i})">Avançar etapa</button>`:'Concluído']),'Nenhum processo.')}</div>`}
+if(view=='pre'){
+const L=cot[item],vs=L.map(x=>x.v).sort((a,b)=>a-b),n=vs.length,avg=n?vs.reduce((a,b)=>a+b,0)/n:0,med=n?(n%2?vs[(n-1)/2]:(vs[n/2-1]+vs[n/2])/2):0;
+h=`<h2>Pesquisa de preços</h2><p class="sub">Compare cotações e obtenha o preço de referência.</p>
+<div class="card"><div class="row"><label>Item<select id="it" onchange="item=this.value;draw()">${opt(Object.keys(cot),item)}</select></label><label>Novo item<input id="ni" placeholder="Descrição do item"></label><button class="btn s" onclick="addItem()">Adicionar item</button></div>
+<div class="row"><label>Fornecedor<input id="cf"></label><label>Valor unitário (R$)<input id="cv" type="number" min="0" step="0.01"></label><button class="btn" onclick="addCot()">Registrar cotação</button></div></div>
+<div class="kpis"><div class="kpi"><b>${n?brl(vs[0]):'–'}</b><span>Menor preço</span></div><div class="kpi"><b>${n?brl(avg):'–'}</b><span>Média</span></div><div class="kpi"><b>${n?brl(med):'–'}</b><span>Mediana</span></div><div class="kpi ${n<3?'w':''}"><b>${n}</b><span>${n<3?'Cotações (mínimo recomendado: 3)':'Cotações'}</span></div></div>
+<div class="card">${tbl(['Fornecedor','Valor unitário','Diferença da mediana'],L.map(x=>[esc(x.f),brl(x.v),(x.v>=med?'+':'')+((x.v/med-1)*100).toFixed(1).replace('.',',')+'%']),'Sem cotações para este item.')}</div>`}
+if(view=='forn'){
+h=`<h2>Consultas externas</h2><p class="sub">Fornecedores e validade das certidões.</p>
+<div class="card"><h3>Novo fornecedor</h3><div class="row"><label>Razão social<input id="fn"></label><label>CNPJ<input id="fc" placeholder="00.000.000/0001-00"></label><label>Validade da certidão<input id="fv" type="date"></label><button class="btn" onclick="addForn()">Cadastrar</button></div></div>
+<div class="card">${tbl(['Fornecedor','CNPJ','Certidão válida até','Situação',''],forn.map((f,i)=>[esc(f.nome),esc(f.cnpj),fd(f.cert),certSt(f.cert),dias(f.cert)<=30?`<button class="btn s" onclick="renCert(${i})">Registrar renovação</button>`:'']),'Nenhum fornecedor.')}</div>`}
+if(view=='cont'){
+h=`<h2>Atas e contratos</h2><p class="sub">Vigência, saldo e prazos de cada instrumento.</p><div class="card">${tbl(['Nº','Fornecedor','Objeto','Vigência até','Saldo','Situação',''],cont.map((c,i)=>{const d=dias(c.fim);return[c.n,esc(c.f),esc(c.obj),fd(c.fim),brl(c.saldo)+' <small>de '+brl(c.val)+'</small>',d<0?tag('Vencido','b'):d<=90?tag('Vence em '+d+' dias','w'):tag('Vigente'),`<button class="btn s" onclick="aditivo(${i})">Aditivo de 12 meses</button>`]}),'Nenhum contrato.')}</div>`}
+if(view=='rel'){
+const R=procs.filter(p=>(fs=='Todas'||p.sec==fs)&&(fm=='Todas'||p.mod==fm));
+h=`<h2>Relatórios</h2><p class="sub">Processos filtrados por secretaria e modalidade.</p>
+<div class="card"><div class="row"><label>Secretaria<select onchange="fs=this.value;draw()">${opt(['Todas',...SEC],fs)}</select></label><label>Modalidade<select onchange="fm=this.value;draw()">${opt(['Todas',...MOD],fm)}</select></label></div>
+${tbl(['Nº','Objeto','Secretaria','Modalidade','Etapa','Valor'],R.map(p=>[p.n,esc(p.obj),p.sec,p.mod,ETA[p.et],brl(p.val)]),'Nenhum processo para esses filtros.')}
+<p><b>${R.length}</b> processos · total estimado <b>${brl(R.reduce((a,p)=>a+p.val,0))}</b></p></div>`}
+if(['doc','adm'].includes(view))h=`<h2>${V.find(v=>v[0]==view)[1]}</h2><p class="sub">Este módulo não faz parte desta primeira versão.</p><div class="card"><p class="em">Em desenvolvimento.</p></div>`;
+if(view=='busca'){const t=q.toLowerCase();const R=[...procs.map(p=>['Processo',p.n,p.obj]),...cont.map(c=>['Contrato',c.n,c.obj+' – '+c.f]),...forn.map(f=>['Fornecedor',f.nome,f.cnpj])].filter(r=>r.join(' ').toLowerCase().includes(t));h=`<h2>Resultados da busca</h2><p class="sub">${R.length} resultado(s) para “${esc(q)}”.</p><div class="card">${tbl(['Tipo','Referência','Descrição'],R.map(r=>[r[0],esc(r[1]),esc(r[2])]),'Nada encontrado. Tente outro termo.')}</div>`}
+$('#app').innerHTML=tb()+h+FT}
+const sg=()=>JSON.stringify([reqs,procs,forn,cont,cot]);
+[['addReq','Nova requisição registrada'],['setReq','Situação de requisição atualizada'],['openProc','Processo aberto a partir de requisição'],['adv','Processo avançou de etapa'],['addCot','Cotação registrada'],['addForn','Fornecedor cadastrado'],['renCert','Renovação de certidão registrada'],['aditivo','Aditivo de 12 meses registrado']].forEach(([n,t])=>{const f=window[n];window[n]=(...a)=>{const b=sg();f(...a);if(sg()!=b)L(t)}});
+draw();
+</script>
+</body>
+</html>
